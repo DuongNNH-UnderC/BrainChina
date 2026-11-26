@@ -1,0 +1,66 @@
+# BrainChina
+
+Website học từ vựng tiếng Trung. Giai đoạn đầu chạy local với React, Express và MySQL.
+
+## Yêu cầu
+
+- Node.js 26 LTS và npm.
+- MySQL 8 đang chạy trên máy.
+
+## Thiết lập local
+
+1. Tạo database và tài khoản riêng cho ứng dụng trong MySQL. Không dùng tài khoản `root` cho ứng dụng:
+
+   ```sql
+   CREATE DATABASE chinese_learning
+     CHARACTER SET utf8mb4
+     COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE chinese_learning_shadow
+     CHARACTER SET utf8mb4
+     COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'chinese_app'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_A_LOCAL_PASSWORD';
+   GRANT ALL PRIVILEGES ON chinese_learning.* TO 'chinese_app'@'127.0.0.1';
+   GRANT ALL PRIVILEGES ON chinese_learning_shadow.* TO 'chinese_app'@'127.0.0.1';
+   ```
+
+   Mở MySQL client bằng PowerShell để được hỏi mật khẩu; không đặt mật khẩu trong câu lệnh:
+
+   ```powershell
+   & 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe' -u root -p
+   ```
+
+2. Sao chép `.env.example` thành `.env`, rồi thay `DATABASE_URL` và `SHADOW_DATABASE_URL` bằng thông tin tài khoản local vừa tạo. Hai URL dùng cùng tài khoản nhưng trỏ tới hai database riêng. Prisma có thể xóa/tạo lại bảng trong shadow database khi tạo migration; không trỏ shadow URL vào database chính hoặc database có dữ liệu cần giữ.
+3. Tạo `SESSION_SECRET` ngẫu nhiên bằng lệnh `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` và chỉ lưu giá trị đó trong `.env`. Không commit/chia sẻ nội dung file này.
+4. Cài dependencies:
+
+   ```powershell
+   npm install
+   ```
+
+5. Tạo Prisma Client và áp dụng migration:
+
+   ```powershell
+   npm run db:generate
+   npm run db:migrate
+   ```
+
+   `db:migrate` dùng Prisma Migrate ở chế độ phát triển và cần quyền trên database shadow riêng.
+
+6. Chạy client và server ở hai terminal riêng:
+
+   ```powershell
+   npm run dev:client
+   npm run dev:server
+   ```
+
+## Kiểm tra
+
+```powershell
+npm test
+npm run typecheck
+npm run lint
+npm run build
+npm run format:check
+```
+
+Server khởi động sau khi kết nối được database. Các migrations không tự xóa hoặc reset dữ liệu.

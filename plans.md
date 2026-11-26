@@ -1,0 +1,137 @@
+# Kế hoạch phát triển
+
+## Mục tiêu MVP
+
+Tạo một ứng dụng cá nhân có thể quản lý từ vựng, luyện tập trên chính kho từ đó, lưu kết quả và giúp người dùng biết từ nào cần ôn.
+
+Chi tiết quyết định sản phẩm, quy tắc luyện tập, lịch ôn, chỉ số và mô hình dữ liệu nằm trong `agents.md`. File này chỉ theo dõi thứ tự và tiêu chí hoàn tất.
+
+## Quy ước kế hoạch
+
+- Thực hiện tuần tự theo giai đoạn; không xây tính năng của giai đoạn sau khi chưa xong giai đoạn trước.
+- Trước mỗi giai đoạn, rà lại yêu cầu và cấu trúc dự án hiện tại.
+- Với từng chức năng, viết/chỉnh kiểm thử khi triển khai, chạy kiểm thử đó và xác nhận tiêu chí chấp nhận trước khi chuyển sang chức năng tiếp theo.
+- Chỉ đánh dấu `[x]` giai đoạn hoàn tất sau khi các kiểm thử của giai đoạn đạt. Ghi rõ lệnh đã chạy, kết quả và kiểm tra thủ công chưa thực hiện ngay dưới giai đoạn đó (mục "Nhật ký").
+- Kết thúc mỗi giai đoạn, dừng lại báo cáo cho người dùng rồi mới sang giai đoạn sau.
+
+## Giai đoạn 0 — Chốt nền tảng và khởi tạo — [x]
+
+- [x] Rà môi trường máy local: Node.js 26.13.1 (PATH cấp máy đã có; terminal hiện tại cần khởi động lại để nhận PATH), MySQL 8.0.46 đang chạy; dùng MySQL cài trực tiếp, không dùng Docker.
+- [x] Trình bày và được duyệt các mặc định kỹ thuật, quy tắc sản phẩm và câu hỏi mở.
+- [x] Cập nhật `agents.md`: chuyển các mục đã duyệt sang "Đã chốt".
+- [x] Khởi tạo monorepo (`client/`, `server/`), TypeScript, ESLint/Prettier, Vitest/Supertest.
+- [x] Tạo Prisma schema/client và migration đầu tiên cho `users`; kiểm tra schema và SQL migration.
+- [x] Tạo database shadow riêng, cấp quyền cho tài khoản MySQL ứng dụng, cấu hình `SHADOW_DATABASE_URL`, kết nối server và áp dụng migration.
+- [x] Tạo `.env.example`, `.gitignore`, README hướng dẫn chạy local.
+
+**Hoàn tất khi:** client và server khởi động được bằng lệnh ghi trong README, server kết nối được DB, migration `users` được áp dụng và các lệnh build/lint/test chạy thành công.
+
+**Nhật ký:**
+- Đạt: `npm test` (2 test files, 2 tests), `npm run typecheck`, `npm run build`, `npm run lint`, `npm run format:check`, `npm audit --audit-level=high` (0 vulnerability), `npm run db:generate`, `prisma validate`, `prisma migrate diff` (SQL khớp migration đầu tiên).
+- Đạt: `npm run db:migrate`; `prisma migrate status` báo schema up to date; database có `users` và `_prisma_migrations`.
+- Đạt: client và API chạy local; `GET /api/health` trả HTTP 200 trong khi API kết nối MySQL.
+- Lưu ý trước Giai đoạn 1: thay `SESSION_SECRET` trong cấu hình local bằng giá trị ngẫu nhiên mạnh; không dùng tài khoản `root` cho ứng dụng.
+
+## Giai đoạn 1 — Khung ứng dụng và xác thực — [ ]
+
+- [ ] Cấu trúc ứng dụng và điều hướng chính.
+- [ ] Các trang: Dashboard, Từ điển, Luyện tập (nội dung tạm thời).
+- [ ] Giao diện ưu tiên desktop, công tắc sáng/tối (nhớ lựa chọn), trạng thái tải/rỗng/lỗi dùng chung.
+- [ ] Đăng ký, đăng nhập, đăng xuất; băm mật khẩu; phiên bằng cookie httpOnly.
+- [ ] Bảo vệ route phía client và toàn bộ API phía server; trả 401 khi chưa đăng nhập.
+
+**Hoàn tất khi:** người dùng đăng ký/đăng nhập được, chỉ vào được các trang chính khi đã đăng nhập, và điều hướng giữa các trang hoạt động.
+
+**Kiểm thử trước khi hoàn tất:**
+- Kiểm thử API: đăng ký (trùng username, mật khẩu quá ngắn, thiếu trường), đăng nhập sai/đúng, đăng xuất, truy cập API khi chưa đăng nhập.
+- Xác nhận mật khẩu không bao giờ được lưu hay trả về dạng thô.
+- Kiểm tra ứng dụng khởi động, các trang mở/điều hướng đúng, trạng thái tải/rỗng/lỗi cơ bản, công tắc sáng/tối hoạt động.
+- Chạy test tự động, build, type-check, lint.
+
+**Nhật ký:** _(điền lệnh đã chạy và kết quả)_
+
+## Giai đoạn 2 — Từ điển — [ ]
+
+- [ ] Migration bảng `words` (gồm các trường lịch ôn: level, due_at, last_reviewed_at, last_correct).
+- [ ] Thêm, xem, sửa, xóa mềm từ; trường bắt buộc: chữ Hán, pinyin, nghĩa tiếng Việt; tùy chọn: loại từ, ví dụ, ghi chú.
+- [ ] Chặn trùng (cùng tài khoản, cùng chữ Hán và pinyin); thông báo lỗi rõ ràng.
+- [ ] Tìm kiếm (chữ Hán, pinyin, nghĩa) và lọc cơ bản; trạng thái danh sách rỗng.
+- [ ] Nhập chữ Hán qua IME hoạt động trong các ô nhập.
+- [ ] Script seed 20–30 từ mẫu (chỉ chạy khi người dùng yêu cầu).
+
+**Hoàn tất khi:** người dùng quản lý được kho từ và dữ liệu còn nguyên sau khi tải lại ứng dụng (lưu trong MySQL).
+
+**Kiểm thử trước khi hoàn tất:**
+- Kiểm thử tạo, đọc, sửa, xóa từ; xác thực trường bắt buộc/tùy chọn, độ dài tối đa, khoảng trắng đầu/cuối.
+- Dữ liệu còn sau khi tải lại; một tài khoản không đọc/sửa/xóa được từ của tài khoản khác (trả 404 hoặc 403).
+- Kiểm tra tìm kiếm, danh sách rỗng, từ trùng, lỗi lưu/đầu vào không hợp lệ.
+- Từ đã xóa mềm không xuất hiện trong danh sách và tìm kiếm.
+- **Thủ công:** nhập chữ Hán bằng IME trên trình duyệt mục tiêu; ghi rõ trình duyệt, bộ gõ và kết quả.
+
+**Nhật ký:** _(điền lệnh đã chạy, kết quả, kiểm tra thủ công)_
+
+## Giai đoạn 3 — Luyện tập — [ ]
+
+- [ ] Migration `practice_sessions`, `practice_answers`.
+- [ ] Chọn kiểu luyện (4 kiểu), số câu (5/10/15/20) và nguồn từ (ưu tiên đến hạn / ngẫu nhiên toàn bộ).
+- [ ] Sinh câu hỏi: trắc nghiệm 4 đáp án (nhiễu lấy từ kho của chính tài khoản), tự nhập.
+- [ ] Câu tự nhập: hiển thị đáp án, gợi ý chấm (chữ Hán / pinyin), người dùng bấm đúng/sai.
+- [ ] Ghi từng câu trả lời ngay khi trả lời; kết thúc lượt và màn hình kết quả.
+- [ ] Trạng thái không đủ từ (dưới 4 từ cho trắc nghiệm, 0 từ cho mọi kiểu) và thông báo khi số câu thực tế ít hơn số đã chọn.
+- [ ] Thoát giữa chừng: giữ các câu đã trả lời, lượt chưa hoàn thành.
+
+**Hoàn tất khi:** người dùng hoàn thành được một lượt luyện ở từng kiểu và xem lại kết quả.
+
+**Kiểm thử trước khi hoàn tất:**
+- Cả bốn kiểu luyện; số lượng 5/10/15/20; số câu thực tế không vượt số từ đủ điều kiện và không lặp từ trong một lượt.
+- Ưu tiên từ đến hạn; bù từ chưa đến hạn khi thiếu; chế độ ngẫu nhiên; trạng thái không đủ từ.
+- Trắc nghiệm: đúng 1 đáp án đúng, không trùng đáp án, nhiễu không chứa từ đã xóa hoặc của tài khoản khác.
+- Hàm chấm gợi ý pinyin: hoa/thường, khoảng trắng, dấu thanh vs số thanh, không dấu; chữ Hán sai/đúng.
+- Kết quả lượt luyện và lịch sử lưu đúng tài khoản; không thể gửi đáp án vào lượt luyện của tài khoản khác.
+- **Thủ công:** nhập chữ Hán và pinyin bằng IME trong câu tự nhập; ghi rõ thao tác và kết quả.
+
+**Nhật ký:** _(điền lệnh đã chạy, kết quả, kiểm tra thủ công)_
+
+## Giai đoạn 4 — Ôn tập và Dashboard — [ ]
+
+- [ ] Cập nhật cấp, `due_at`, `last_correct` của từ sau mỗi câu trả lời theo quy tắc Leitner trong `agents.md`.
+- [ ] Danh sách/đếm từ đến hạn, hiển thị trong Từ điển và Dashboard.
+- [ ] Dashboard: tổng số từ, từ đến hạn, đã nhớ, độ chính xác (toàn thời gian và 7 ngày), ngày học liên tiếp, biểu đồ 30 ngày.
+- [ ] Xử lý trạng thái chưa có dữ liệu.
+
+**Hoàn tất khi:** kết quả luyện tập cập nhật Dashboard và danh sách từ cần ôn một cách nhất quán.
+
+**Kiểm thử trước khi hoàn tất:**
+- Quy tắc lên lịch: đúng → lên cấp (và chặn ở cấp 6), sai → về cấp 1, mốc `due_at` đúng từng cấp, từ mới đến hạn ngay.
+- Đối chiếu từng chỉ số Dashboard với dữ liệu luyện tập đã lưu; trường hợp chưa có dữ liệu.
+- Ngày học liên tiếp: nhiều câu trong một ngày, bỏ một ngày, hôm nay chưa học nhưng hôm qua đã học, ranh giới nửa đêm theo múi giờ.
+- Số liệu và lịch sử tách biệt theo tài khoản; từ xóa mềm không tính vào tổng số/đến hạn nhưng lịch sử vẫn giữ.
+
+**Nhật ký:** _(điền lệnh đã chạy và kết quả)_
+
+## Giai đoạn 5 — Hoàn thiện và kiểm tra — [ ]
+
+- [ ] Rà các luồng chính, trạng thái rỗng, lỗi lưu dữ liệu, mất kết nối server.
+- [ ] Rà giao diện desktop và theme sáng/tối (độ tương phản, biểu đồ ở cả hai theme).
+- [ ] Sửa lỗi phát hiện được.
+- [ ] Hoàn thiện README: cài đặt, cấu hình `.env`, migrate, seed, chạy, chạy test.
+
+**Hoàn tất khi:** các luồng thêm từ, luyện tập, xem kết quả và ôn từ hoạt động ổn định.
+
+**Kiểm thử trước khi hoàn tất:**
+- Chạy toàn bộ test tự động và các bước build/type-check/lint.
+- Hồi quy các luồng: đăng nhập, từ điển, luyện tập, ôn tập, Dashboard (có thể bằng Playwright hoặc danh sách kiểm tra thủ công ghi lại kết quả).
+- Thử cài mới từ đầu theo README trên một thư mục sạch để chắc hướng dẫn đúng.
+- Không đánh dấu hoàn tất nếu còn lỗi chặn luồng chính.
+
+**Nhật ký:** _(điền lệnh đã chạy, kết quả, phần chưa kiểm thử)_
+
+## Để sau MVP
+
+- Nhập/xuất và sao lưu dữ liệu.
+- Bộ lọc theo chủ đề hoặc trình độ/HSK.
+- Xem lại chi tiết từng lượt luyện cũ.
+- Âm thanh và luyện nghe/phát âm.
+- Biểu đồ nâng cao, mục tiêu học tập và nhắc lịch.
+- Thuật toán ôn tập nâng cao hơn (ví dụ SM-2).
+- Đồng bộ đám mây, đa thiết bị, chia sẻ bộ từ, triển khai lên server.
