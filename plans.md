@@ -30,15 +30,15 @@ Chi tiết quyết định sản phẩm, quy tắc luyện tập, lịch ôn, ch
 - Đạt: `npm test` (2 test files, 2 tests), `npm run typecheck`, `npm run build`, `npm run lint`, `npm run format:check`, `npm audit --audit-level=high` (0 vulnerability), `npm run db:generate`, `prisma validate`, `prisma migrate diff` (SQL khớp migration đầu tiên).
 - Đạt: `npm run db:migrate`; `prisma migrate status` báo schema up to date; database có `users` và `_prisma_migrations`.
 - Đạt: client và API chạy local; `GET /api/health` trả HTTP 200 trong khi API kết nối MySQL.
-- Lưu ý trước Giai đoạn 1: thay `SESSION_SECRET` trong cấu hình local bằng giá trị ngẫu nhiên mạnh; không dùng tài khoản `root` cho ứng dụng.
+- Lưu ý: `SESSION_SECRET` đã được xác nhận đủ độ dài, giá trị chỉ lưu local; ứng dụng dùng tài khoản MySQL riêng, không dùng tài khoản `root`.
 
-## Giai đoạn 1 — Khung ứng dụng và xác thực — [ ]
+## Giai đoạn 1 — Khung ứng dụng và xác thực — [x]
 
-- [ ] Cấu trúc ứng dụng và điều hướng chính.
-- [ ] Các trang: Dashboard, Từ điển, Luyện tập (nội dung tạm thời).
-- [ ] Giao diện ưu tiên desktop, công tắc sáng/tối (nhớ lựa chọn), trạng thái tải/rỗng/lỗi dùng chung.
-- [ ] Đăng ký, đăng nhập, đăng xuất; băm mật khẩu; phiên bằng cookie httpOnly.
-- [ ] Bảo vệ route phía client và toàn bộ API phía server; trả 401 khi chưa đăng nhập.
+- [x] Cấu trúc ứng dụng và điều hướng chính.
+- [x] Các trang: Dashboard, Từ điển, Luyện tập (nội dung tạm thời).
+- [x] Giao diện ưu tiên desktop, công tắc sáng/tối (nhớ lựa chọn), trạng thái tải/rỗng/lỗi dùng chung.
+- [x] Đăng ký, đăng nhập, đăng xuất; băm mật khẩu; phiên bằng cookie httpOnly.
+- [x] Bảo vệ route phía client và toàn bộ API phía server; trả 401 khi chưa đăng nhập.
 
 **Hoàn tất khi:** người dùng đăng ký/đăng nhập được, chỉ vào được các trang chính khi đã đăng nhập, và điều hướng giữa các trang hoạt động.
 
@@ -48,7 +48,12 @@ Chi tiết quyết định sản phẩm, quy tắc luyện tập, lịch ôn, ch
 - Kiểm tra ứng dụng khởi động, các trang mở/điều hướng đúng, trạng thái tải/rỗng/lỗi cơ bản, công tắc sáng/tối hoạt động.
 - Chạy test tự động, build, type-check, lint.
 
-**Nhật ký:** _(điền lệnh đã chạy và kết quả)_
+**Nhật ký:**
+- Đạt: `npm test` (2 test files, 9 tests), `npm run typecheck`, `npm run build`, `npm run lint`, `npm run format:check`, `npm audit --audit-level=high` (0 vulnerability), `prisma migrate status` (2 migrations, schema up to date).
+- Đạt: kiểm thử API với Supertest cho thiếu/sai dữ liệu, đăng ký, trùng username, đăng nhập sai/đúng, cookie httpOnly/SameSite, bảo vệ Dashboard/Từ điển/Luyện tập khi chưa đăng nhập, đăng xuất và chặn Origin không tin cậy.
+- Đạt: smoke test qua API đang chạy và MySQL thật; xác minh bcrypt hash, vòng đời phiên và thu hồi phiên. Đã xóa tài khoản tạm sau kiểm thử.
+- Đạt thủ công trên trình duyệt desktop: form đăng ký, Dashboard, điều hướng Từ điển/Luyện tập, công tắc theme được lưu sau tải lại, đăng xuất quay về trang đăng nhập.
+- Không để lại tài khoản thử nghiệm hoặc tiến trình dev server chạy nền.
 
 ## Giai đoạn 2 — Từ điển — [ ]
 

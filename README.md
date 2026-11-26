@@ -53,6 +53,8 @@ Website học từ vựng tiếng Trung. Giai đoạn đầu chạy local với 
    npm run dev:server
    ```
 
+Đăng ký và đăng nhập khả dụng tại giao diện web. Phiên đăng nhập được lưu phía server trong MySQL; cookie trình duyệt là `httpOnly`, `SameSite=Lax`. Database local và database shadow phải là hai schema riêng.
+
 ## Kiểm tra
 
 ```powershell

@@ -13,6 +13,19 @@ model User {
   passwordHash String   @map("password_hash") @db.VarChar(255)
   timezone     String   @default("Asia/Ho_Chi_Minh") @db.VarChar(64)
   createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  sessions     Session[]
 
   @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Char(36)
+  userId    String   @map("user_id") @db.Char(36)
+  tokenHash String   @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime @map("expires_at") @db.DateTime(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("sessions")
 }
