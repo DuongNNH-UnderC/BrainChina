@@ -4,6 +4,32 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
 import { DuplicateUsernameError } from '../src/auth/types.ts';
 import type { AuthRepository, AuthSession, StoredUser } from '../src/auth/types.ts';
+import type { WordRepository } from '../src/words/types.ts';
+import { practiceStub } from './practiceStub.ts';
+
+const emptyWordRepository: WordRepository = {
+  async list() {
+    return { items: [], total: 0 };
+  },
+  async findActiveById() {
+    return null;
+  },
+  async findByIdentity() {
+    return null;
+  },
+  async create() {
+    throw new Error('Not implemented in auth tests.');
+  },
+  async restore() {
+    throw new Error('Not implemented in auth tests.');
+  },
+  async update() {
+    return null;
+  },
+  async softDelete() {
+    return false;
+  },
+};
 
 const sessionSecret = 'test-session-secret-with-more-than-32-characters';
 
@@ -59,7 +85,7 @@ describe('authentication API', () => {
 
   beforeEach(() => {
     repository = new MemoryAuthRepository();
-    app = createApp(repository, sessionSecret);
+    app = createApp(repository, sessionSecret, emptyWordRepository, practiceStub);
   });
 
   it('registers a user without returning or storing the raw password', async () => {

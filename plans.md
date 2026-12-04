@@ -13,6 +13,7 @@ Chi tiết quyết định sản phẩm, quy tắc luyện tập, lịch ôn, ch
 - Với từng chức năng, viết/chỉnh kiểm thử khi triển khai, chạy kiểm thử đó và xác nhận tiêu chí chấp nhận trước khi chuyển sang chức năng tiếp theo.
 - Chỉ đánh dấu `[x]` giai đoạn hoàn tất sau khi các kiểm thử của giai đoạn đạt. Ghi rõ lệnh đã chạy, kết quả và kiểm tra thủ công chưa thực hiện ngay dưới giai đoạn đó (mục "Nhật ký").
 - Kết thúc mỗi giai đoạn, dừng lại báo cáo cho người dùng rồi mới sang giai đoạn sau.
+- Kiểm tra IME được hoãn theo yêu cầu người dùng tới giai đoạn chạy thử thủ công cuối; ghi nhận riêng, không dùng làm điều kiện chặn các giai đoạn chức năng.
 
 ## Giai đoạn 0 — Chốt nền tảng và khởi tạo — [x]
 
@@ -55,14 +56,14 @@ Chi tiết quyết định sản phẩm, quy tắc luyện tập, lịch ôn, ch
 - Đạt thủ công trên trình duyệt desktop: form đăng ký, Dashboard, điều hướng Từ điển/Luyện tập, công tắc theme được lưu sau tải lại, đăng xuất quay về trang đăng nhập.
 - Không để lại tài khoản thử nghiệm hoặc tiến trình dev server chạy nền.
 
-## Giai đoạn 2 — Từ điển — [ ]
+## Giai đoạn 2 — Từ điển — [x]
 
-- [ ] Migration bảng `words` (gồm các trường lịch ôn: level, due_at, last_reviewed_at, last_correct).
-- [ ] Thêm, xem, sửa, xóa mềm từ; trường bắt buộc: chữ Hán, pinyin, nghĩa tiếng Việt; tùy chọn: loại từ, ví dụ, ghi chú.
-- [ ] Chặn trùng (cùng tài khoản, cùng chữ Hán và pinyin); thông báo lỗi rõ ràng.
-- [ ] Tìm kiếm (chữ Hán, pinyin, nghĩa) và lọc cơ bản; trạng thái danh sách rỗng.
-- [ ] Nhập chữ Hán qua IME hoạt động trong các ô nhập.
-- [ ] Script seed 20–30 từ mẫu (chỉ chạy khi người dùng yêu cầu).
+- [x] Migration bảng `words` (gồm các trường lịch ôn: level, due_at, last_reviewed_at, last_correct).
+- [x] Thêm, xem, sửa, xóa mềm từ; trường bắt buộc: chữ Hán, pinyin, nghĩa tiếng Việt; tùy chọn: loại từ, ví dụ, ghi chú.
+- [x] Chặn trùng (cùng tài khoản, cùng chữ Hán và pinyin); thông báo lỗi rõ ràng.
+- [x] Tìm kiếm (chữ Hán, pinyin, nghĩa) và lọc cơ bản; trạng thái danh sách rỗng.
+- [ ] Kiểm tra nhập chữ Hán bằng IME thật trong các ô nhập (hoãn tới đợt chạy thử cuối theo yêu cầu).
+- [x] Script seed 20–30 từ mẫu (chỉ chạy khi người dùng yêu cầu).
 
 **Hoàn tất khi:** người dùng quản lý được kho từ và dữ liệu còn nguyên sau khi tải lại ứng dụng (lưu trong MySQL).
 
@@ -73,17 +74,22 @@ Chi tiết quyết định sản phẩm, quy tắc luyện tập, lịch ôn, ch
 - Từ đã xóa mềm không xuất hiện trong danh sách và tìm kiếm.
 - **Thủ công:** nhập chữ Hán bằng IME trên trình duyệt mục tiêu; ghi rõ trình duyệt, bộ gõ và kết quả.
 
-**Nhật ký:** _(điền lệnh đã chạy, kết quả, kiểm tra thủ công)_
+**Nhật ký:**
+- Đạt: `npm.cmd test` (4 test files, 21 tests), `npm.cmd run typecheck`, `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run format:check`, `npm.cmd audit --audit-level=high` (0 vulnerability), `npm.cmd exec prisma -- migrate status` (3 migrations, schema up to date).
+- Đạt: smoke test trên trình duyệt với MySQL thật: tạo/sửa/xóa từ, tìm kiếm bằng chữ Hán và pinyin sau khi xác nhận truy vấn không khớp trả danh sách rỗng, lọc từ đến hạn, và xác nhận từ đang hoạt động vẫn còn sau khi tải lại trang. Tài khoản cùng dữ liệu thử đã được xóa.
+- Đạt: thêm từ với các trường tùy chọn để trống; đã sửa API để chấp nhận `null` do client gửi và thêm test hồi quy.
+- Hoãn theo yêu cầu: kiểm tra IME thật; sẽ thử trên trình duyệt mục tiêu ở giai đoạn hoàn thiện trước khi bắt đầu sử dụng thực tế. Automation hiện chỉ nhập Unicode trực tiếp, không mô phỏng bộ gõ.
+- Đạt: thêm lệnh seed 20 từ, bắt buộc chỉ rõ username, chỉ thêm từ chưa có; test bằng repository giả đạt. Kiểm tra lệnh thiếu username bị từ chối, không chạy seed và không thêm dữ liệu vào database.
 
-## Giai đoạn 3 — Luyện tập — [ ]
+## Giai đoạn 3 — Luyện tập — [x]
 
-- [ ] Migration `practice_sessions`, `practice_answers`.
-- [ ] Chọn kiểu luyện (4 kiểu), số câu (5/10/15/20) và nguồn từ (ưu tiên đến hạn / ngẫu nhiên toàn bộ).
-- [ ] Sinh câu hỏi: trắc nghiệm 4 đáp án (nhiễu lấy từ kho của chính tài khoản), tự nhập.
-- [ ] Câu tự nhập: hiển thị đáp án, gợi ý chấm (chữ Hán / pinyin), người dùng bấm đúng/sai.
-- [ ] Ghi từng câu trả lời ngay khi trả lời; kết thúc lượt và màn hình kết quả.
-- [ ] Trạng thái không đủ từ (dưới 4 từ cho trắc nghiệm, 0 từ cho mọi kiểu) và thông báo khi số câu thực tế ít hơn số đã chọn.
-- [ ] Thoát giữa chừng: giữ các câu đã trả lời, lượt chưa hoàn thành.
+- [x] Migration `practice_sessions`, `practice_answers` và dữ liệu snapshot câu hỏi/lựa chọn.
+- [x] Chọn kiểu luyện (4 kiểu), số câu (5/10/15/20) và nguồn từ (ưu tiên đến hạn / ngẫu nhiên toàn bộ).
+- [x] Sinh câu hỏi: trắc nghiệm 4 đáp án (nhiễu lấy từ kho của chính tài khoản), tự nhập.
+- [x] Câu tự nhập: hiển thị đáp án, gợi ý chấm (chữ Hán / pinyin), người dùng bấm đúng/sai.
+- [x] Ghi từng câu trả lời ngay khi trả lời; cập nhật lịch Leitner trong cùng transaction; kết thúc lượt và màn hình kết quả.
+- [x] Trạng thái không đủ từ (dưới 4 từ cho trắc nghiệm, 0 từ cho mọi kiểu) và thông báo khi số câu thực tế ít hơn số đã chọn.
+- [x] Thoát giữa chừng: giữ các câu đã trả lời, lượt chưa hoàn thành.
 
 **Hoàn tất khi:** người dùng hoàn thành được một lượt luyện ở từng kiểu và xem lại kết quả.
 
@@ -93,13 +99,18 @@ Chi tiết quyết định sản phẩm, quy tắc luyện tập, lịch ôn, ch
 - Trắc nghiệm: đúng 1 đáp án đúng, không trùng đáp án, nhiễu không chứa từ đã xóa hoặc của tài khoản khác.
 - Hàm chấm gợi ý pinyin: hoa/thường, khoảng trắng, dấu thanh vs số thanh, không dấu; chữ Hán sai/đúng.
 - Kết quả lượt luyện và lịch sử lưu đúng tài khoản; không thể gửi đáp án vào lượt luyện của tài khoản khác.
-- **Thủ công:** nhập chữ Hán và pinyin bằng IME trong câu tự nhập; ghi rõ thao tác và kết quả.
+- **Thủ công:** chạy thử trên trình duyệt các luồng trắc nghiệm, tự nhập, kết quả và thoát giữa chừng. Việc nhập bằng IME thật được hoãn tới Giai đoạn 5.
 
-**Nhật ký:** _(điền lệnh đã chạy, kết quả, kiểm tra thủ công)_
+**Nhật ký:**
+- Đạt: `npm test` (client: 2 test files, 2 tests; server: 5 test files, 29 tests), `npm run typecheck`, `npm run build`, `npm run lint`, `npm run format:check`.
+- Đạt: `prisma migrate status` (4 migrations, schema up to date); smoke test API với MySQL thật xác minh lựa chọn, cách ly tài khoản, gợi ý pinyin, lưu câu trả lời và cập nhật Leitner.
+- Đạt: smoke test trình duyệt với MySQL thật và dữ liệu Unicode hợp lệ: hoàn tất đủ bốn kiểu luyện, mỗi kiểu 5 câu, xem kết quả; thoát giữa chừng sau khi lưu câu trả lời và quay lại thiết lập.
+- Đã xóa tài khoản và dữ liệu tạm dùng cho smoke test.
+- Hoãn theo yêu cầu: kiểm tra IME thật; sẽ thử trên trình duyệt mục tiêu ở Giai đoạn 5. Smoke test trình duyệt hiện nhập trực tiếp, không mô phỏng bộ gõ.
 
 ## Giai đoạn 4 — Ôn tập và Dashboard — [ ]
 
-- [ ] Cập nhật cấp, `due_at`, `last_correct` của từ sau mỗi câu trả lời theo quy tắc Leitner trong `agents.md`.
+- [x] Cập nhật cấp, `due_at`, `last_correct` của từ sau mỗi câu trả lời theo quy tắc Leitner trong `agents.md` (đã triển khai cùng luồng lưu đáp án ở Giai đoạn 3).
 - [ ] Danh sách/đếm từ đến hạn, hiển thị trong Từ điển và Dashboard.
 - [ ] Dashboard: tổng số từ, từ đến hạn, đã nhớ, độ chính xác (toàn thời gian và 7 ngày), ngày học liên tiếp, biểu đồ 30 ngày.
 - [ ] Xử lý trạng thái chưa có dữ liệu.
@@ -120,6 +131,7 @@ Chi tiết quyết định sản phẩm, quy tắc luyện tập, lịch ôn, ch
 - [ ] Rà giao diện desktop và theme sáng/tối (độ tương phản, biểu đồ ở cả hai theme).
 - [ ] Sửa lỗi phát hiện được.
 - [ ] Hoàn thiện README: cài đặt, cấu hình `.env`, migrate, seed, chạy, chạy test.
+- [ ] Chạy thử nhập chữ Hán bằng IME trên trình duyệt mục tiêu và sửa lỗi phát hiện nếu có.
 
 **Hoàn tất khi:** các luồng thêm từ, luyện tập, xem kết quả và ôn từ hoạt động ổn định.
 

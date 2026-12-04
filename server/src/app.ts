@@ -2,10 +2,16 @@ import express from 'express';
 import { createRequireAuthentication } from './auth/session.ts';
 import { authRouter } from './auth/router.ts';
 import type { AuthRepository } from './auth/types.ts';
+import { wordRouter } from './words/router.ts';
+import type { WordRepository } from './words/types.ts';
+import { practiceRouter } from './practice/router.ts';
+import type { PracticeRepository } from './practice/types.ts';
 
 export function createApp(
   repository: AuthRepository,
   sessionSecret: string,
+  wordRepository: WordRepository,
+  practiceRepository: PracticeRepository,
   clientOrigin = 'http://localhost:5173',
 ) {
   if (sessionSecret.length < 32) {
@@ -46,14 +52,10 @@ export function createApp(
   app.use('/api/auth', authRouter(repository, sessionSecret));
 
   app.use('/api', createRequireAuthentication(repository, sessionSecret));
+  app.use('/api/words', wordRouter(wordRepository));
+  app.use('/api/practice', practiceRouter(practiceRepository));
   app.get('/api/dashboard', (_request, response) => {
     response.status(200).json({ message: 'Dashboard đang được khởi tạo.' });
-  });
-  app.get('/api/words', (_request, response) => {
-    response.status(200).json({ items: [] });
-  });
-  app.get('/api/practice', (_request, response) => {
-    response.status(200).json({ message: 'Luyện tập đang được khởi tạo.' });
   });
 
   app.use('/api', (_request, response) => {

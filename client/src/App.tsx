@@ -11,6 +11,8 @@ import {
 } from 'react-router';
 import { ApiError, getCurrentUser, login, logout, register } from './api/auth.ts';
 import type { User } from './api/auth.ts';
+import { DictionaryPage } from './features/dictionary/DictionaryPage.tsx';
+import { PracticePage } from './features/practice/PracticePage.tsx';
 
 type Theme = 'light' | 'dark';
 type AuthMode = 'login' | 'register';
@@ -347,51 +349,6 @@ function DashboardPage({ user }: { user: User }) {
         <p className="muted">
           Các chỉ số học tập và biểu đồ sẽ xuất hiện khi bạn bắt đầu lưu từ và luyện tập.
         </p>
-      </section>
-    </div>
-  );
-}
-
-function DictionaryPage() {
-  return (
-    <div className="page-content">
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">KHO TỪ VỰNG</p>
-          <h1>Từ điển của tôi</h1>
-          <p className="muted">Lưu lại từ mới để ôn tập bất cứ khi nào.</p>
-        </div>
-      </header>
-      <section className="empty-state">
-        <span className="empty-icon" aria-hidden="true">
-          文
-        </span>
-        <h2>Từ điển đang trống</h2>
-        <p>Chức năng thêm và quản lý từ sẽ được xây dựng ở giai đoạn tiếp theo.</p>
-      </section>
-    </div>
-  );
-}
-
-function PracticePage() {
-  return (
-    <div className="page-content">
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">ÔN TẬP</p>
-          <h1>Luyện tập</h1>
-          <p className="muted">Củng cố từ vựng qua những lượt luyện ngắn.</p>
-        </div>
-      </header>
-      <section className="empty-state">
-        <span className="empty-icon" aria-hidden="true">
-          ✦
-        </span>
-        <h2>Sẵn sàng khi bạn có từ vựng</h2>
-        <p>Các chế độ luyện tập sẽ được xây dựng sau khi hoàn thành từ điển.</p>
-        <Link className="text-link" to="/dictionary">
-          Đi tới từ điển
-        </Link>
       </section>
     </div>
   );

@@ -1,5 +1,7 @@
 import { createApp } from './app.ts';
 import { prismaAuthRepository } from './auth/prismaRepository.ts';
+import { prismaWordRepository } from './words/prismaRepository.ts';
+import { prismaPracticeRepository } from './practice/prismaRepository.ts';
 import { prisma } from './lib/prisma.ts';
 
 const port = Number(process.env.PORT ?? 3000);
@@ -15,6 +17,8 @@ async function startServer(): Promise<void> {
   const app = createApp(
     prismaAuthRepository,
     sessionSecret,
+    prismaWordRepository,
+    prismaPracticeRepository,
     process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
   );
 

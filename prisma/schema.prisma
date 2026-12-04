@@ -7,13 +7,31 @@ datasource db {
   provider = "mysql"
 }
 
+enum PracticeDirection {
+  zh_vi
+  vi_zh
+}
+
+enum PracticeMode {
+  choice
+  typed
+}
+
+enum PracticeSource {
+  due
+  random
+}
+
 model User {
-  id           String   @id @default(uuid()) @db.Char(36)
-  username     String   @unique @db.VarChar(50)
-  passwordHash String   @map("password_hash") @db.VarChar(255)
-  timezone     String   @default("Asia/Ho_Chi_Minh") @db.VarChar(64)
-  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(3)
-  sessions     Session[]
+  id               String            @id @default(uuid()) @db.Char(36)
+  username         String            @unique @db.VarChar(50)
+  passwordHash     String            @map("password_hash") @db.VarChar(255)
+  timezone         String            @default("Asia/Ho_Chi_Minh") @db.VarChar(64)
+  createdAt        DateTime          @default(now()) @map("created_at") @db.DateTime(3)
+  sessions         Session[]
+  words            Word[]
+  practiceSessions PracticeSession[]
+  practiceAnswers  PracticeAnswer[]
 
   @@map("users")
 }
@@ -28,4 +46,100 @@ model Session {
 
   @@index([expiresAt])
   @@map("sessions")
+}
+
+model Word {
+  id                String             @id @default(uuid()) @db.Char(36)
+  userId            String             @map("user_id") @db.Char(36)
+  hanzi             String             @db.VarChar(100)
+  pinyin            String             @db.VarChar(200)
+  meaningVi         String             @map("meaning_vi") @db.VarChar(1000)
+  partOfSpeech      String?            @map("part_of_speech") @db.VarChar(50)
+  example           String?            @db.VarChar(2000)
+  note              String?            @db.Text
+  level             Int                @default(0)
+  dueAt             DateTime           @default(now()) @map("due_at") @db.DateTime(3)
+  lastReviewedAt    DateTime?          @map("last_reviewed_at") @db.DateTime(3)
+  lastCorrect       Boolean?           @map("last_correct")
+  createdAt         DateTime           @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt         DateTime?          @map("deleted_at") @db.DateTime(3)
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  practiceQuestions PracticeQuestion[]
+  practiceChoices   PracticeChoice[]
+  practiceAnswers   PracticeAnswer[]
+
+  @@unique([userId, hanzi, pinyin])
+  @@index([userId, deletedAt])
+  @@index([userId, dueAt])
+  @@map("words")
+}
+
+model PracticeSession {
+  id             String             @id @default(uuid()) @db.Char(36)
+  userId         String             @map("user_id") @db.Char(36)
+  direction      PracticeDirection
+  mode           PracticeMode
+  source         PracticeSource
+  requestedCount Int                @map("requested_count")
+  startedAt      DateTime           @default(now()) @map("started_at") @db.DateTime(3)
+  finishedAt     DateTime?          @map("finished_at") @db.DateTime(3)
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questions      PracticeQuestion[]
+  answers        PracticeAnswer[]
+
+  @@index([userId, startedAt])
+  @@map("practice_sessions")
+}
+
+model PracticeQuestion {
+  id        String           @id @default(uuid()) @db.Char(36)
+  sessionId String           @map("session_id") @db.Char(36)
+  wordId    String           @map("word_id") @db.Char(36)
+  position  Int
+  hanzi     String           @db.VarChar(100)
+  pinyin    String           @db.VarChar(200)
+  meaningVi String           @map("meaning_vi") @db.VarChar(1000)
+  session   PracticeSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  word      Word             @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  choices   PracticeChoice[]
+  answer    PracticeAnswer?
+
+  @@unique([sessionId, position])
+  @@unique([sessionId, wordId])
+  @@map("practice_questions")
+}
+
+model PracticeChoice {
+  id         String           @id @default(uuid()) @db.Char(36)
+  questionId String           @map("question_id") @db.Char(36)
+  wordId     String           @map("word_id") @db.Char(36)
+  position   Int
+  hanzi      String           @db.VarChar(100)
+  pinyin     String           @db.VarChar(200)
+  meaningVi  String           @map("meaning_vi") @db.VarChar(1000)
+  question   PracticeQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  word       Word             @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, position])
+  @@unique([questionId, wordId])
+  @@map("practice_choices")
+}
+
+model PracticeAnswer {
+  id         String           @id @default(uuid()) @db.Char(36)
+  sessionId  String           @map("session_id") @db.Char(36)
+  questionId String           @unique @map("question_id") @db.Char(36)
+  userId     String           @map("user_id") @db.Char(36)
+  wordId     String           @map("word_id") @db.Char(36)
+  isCorrect  Boolean          @map("is_correct")
+  userAnswer String?          @map("user_answer") @db.VarChar(2000)
+  answeredAt DateTime         @default(now()) @map("answered_at") @db.DateTime(3)
+  session    PracticeSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  question   PracticeQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word       Word             @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@index([userId, answeredAt])
+  @@map("practice_answers")
 }

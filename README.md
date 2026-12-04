@@ -55,6 +55,16 @@ Website học từ vựng tiếng Trung. Giai đoạn đầu chạy local với 
 
 Đăng ký và đăng nhập khả dụng tại giao diện web. Phiên đăng nhập được lưu phía server trong MySQL; cookie trình duyệt là `httpOnly`, `SameSite=Lax`. Database local và database shadow phải là hai schema riêng.
 
+## Dữ liệu mẫu (tùy chọn)
+
+Sau khi đã đăng ký tài khoản, có thể yêu cầu thêm 20 từ mẫu vào tài khoản đó bằng lệnh:
+
+```powershell
+npm run db:seed --workspace server -- <username>
+```
+
+Lệnh chỉ thêm các cặp chữ Hán và pinyin chưa có; từ hiện có không bị sửa hoặc xóa. Seed không tự chạy khi khởi động ứng dụng.
+
 ## Kiểm tra
 
 ```powershell
