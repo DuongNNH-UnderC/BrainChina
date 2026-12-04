@@ -11,6 +11,7 @@ import {
 } from 'react-router';
 import { ApiError, getCurrentUser, login, logout, register } from './api/auth.ts';
 import type { User } from './api/auth.ts';
+import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
 import { DictionaryPage } from './features/dictionary/DictionaryPage.tsx';
 import { PracticePage } from './features/practice/PracticePage.tsx';
 
@@ -307,49 +308,6 @@ function ApplicationLayout({
       <main className="main-content">
         <Outlet />
       </main>
-    </div>
-  );
-}
-
-function DashboardPage({ user }: { user: User }) {
-  return (
-    <div className="page-content">
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">TỔNG QUAN</p>
-          <h1>Xin chào, {user.username}</h1>
-          <p className="muted">Sẵn sàng cho một chút tiến bộ hôm nay?</p>
-        </div>
-      </header>
-
-      <section className="welcome-panel">
-        <div className="welcome-copy">
-          <span className="welcome-tag">BẮT ĐẦU TỪ NHỮNG ĐIỀU NHỎ</span>
-          <h2>Mỗi từ mới là một bước gần hơn.</h2>
-          <p>
-            Thêm những từ tiếng Trung bạn đang học vào từ điển. Sau đó, luyện tập và theo dõi tiến
-            độ của mình ngay tại đây.
-          </p>
-          <Link className="button button-primary" to="/dictionary">
-            Mở từ điển <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-        <div className="welcome-character" aria-hidden="true">
-          学
-        </div>
-      </section>
-
-      <section className="empty-overview">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">TIẾN ĐỘ CỦA BẠN</p>
-            <h2>Hành trình bắt đầu từ đây</h2>
-          </div>
-        </div>
-        <p className="muted">
-          Các chỉ số học tập và biểu đồ sẽ xuất hiện khi bạn bắt đầu lưu từ và luyện tập.
-        </p>
-      </section>
     </div>
   );
 }

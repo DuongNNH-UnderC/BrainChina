@@ -6,10 +6,11 @@ import { DuplicateUsernameError } from '../src/auth/types.ts';
 import type { AuthRepository, AuthSession, StoredUser } from '../src/auth/types.ts';
 import type { WordRepository } from '../src/words/types.ts';
 import { practiceStub } from './practiceStub.ts';
+import { dashboardStub } from './dashboardStub.ts';
 
 const emptyWordRepository: WordRepository = {
   async list() {
-    return { items: [], total: 0 };
+    return { items: [], total: 0, dueTotal: 0 };
   },
   async findActiveById() {
     return null;
@@ -85,7 +86,7 @@ describe('authentication API', () => {
 
   beforeEach(() => {
     repository = new MemoryAuthRepository();
-    app = createApp(repository, sessionSecret, emptyWordRepository, practiceStub);
+    app = createApp(repository, sessionSecret, emptyWordRepository, practiceStub, dashboardStub);
   });
 
   it('registers a user without returning or storing the raw password', async () => {

@@ -24,7 +24,7 @@ export const prismaWordRepository: WordRepository = {
           }
         : {}),
     };
-    const [items, total] = await prisma.$transaction([
+    const [items, total, dueTotal] = await prisma.$transaction([
       prisma.word.findMany({
         where,
         orderBy: dueOnly
@@ -33,9 +33,12 @@ export const prismaWordRepository: WordRepository = {
         take: 200,
       }),
       prisma.word.count({ where }),
+      prisma.word.count({
+        where: { userId, deletedAt: null, dueAt: { lte: now } },
+      }),
     ]);
 
-    return { items, total };
+    return { items, total, dueTotal };
   },
 
   findActiveById(userId, id) {

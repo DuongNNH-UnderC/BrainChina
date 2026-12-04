@@ -22,6 +22,7 @@ export type WordRecord = WordInput & {
 export type WordListResult = {
   items: WordRecord[];
   total: number;
+  dueTotal: number;
 };
 
 export class DuplicateWordError extends Error {

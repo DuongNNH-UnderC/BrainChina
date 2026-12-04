@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { ApiError } from '../../api/auth.ts';
 import type { Word, WordInput } from '../../api/words.ts';
 import { createWord, deleteWord, listWords, updateWord } from '../../api/words.ts';
@@ -13,15 +14,23 @@ const emptyWord: WordInput = {
 };
 
 export function DictionaryPage() {
+  const [searchParams] = useSearchParams();
   const [words, setWords] = useState<Word[]>([]);
   const [search, setSearch] = useState('');
-  const [dueOnly, setDueOnly] = useState(false);
+  const [dueOnly, setDueOnly] = useState(() => searchParams.get('due') === 'true');
   const [total, setTotal] = useState(0);
+  const [dueTotal, setDueTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
   const [editingWord, setEditingWord] = useState<Word | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get('due') === 'true') {
+      setDueOnly(true);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     let active = true;
@@ -34,6 +43,7 @@ export function DictionaryPage() {
             if (active) {
               setWords(result.items);
               setTotal(result.total);
+              setDueTotal(result.dueTotal);
             }
           })
           .catch(() => {
@@ -131,8 +141,16 @@ export function DictionaryPage() {
             <span>Đến hạn ôn</span>
           </label>
           <span className="word-count">
-            {total} {dueOnly ? 'từ đến hạn' : 'từ'}
+            {total}{' '}
+            {dueOnly
+              ? search
+                ? 'từ đến hạn phù hợp'
+                : 'từ đến hạn'
+              : search
+                ? 'từ phù hợp'
+                : 'từ'}
           </span>
+          <span className="word-count word-count-due">{dueTotal} từ đến hạn</span>
         </div>
 
         {error && (

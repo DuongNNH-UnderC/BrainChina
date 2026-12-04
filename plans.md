@@ -108,12 +108,12 @@ Chi tiết quyết định sản phẩm, quy tắc luyện tập, lịch ôn, ch
 - Đã xóa tài khoản và dữ liệu tạm dùng cho smoke test.
 - Hoãn theo yêu cầu: kiểm tra IME thật; sẽ thử trên trình duyệt mục tiêu ở Giai đoạn 5. Smoke test trình duyệt hiện nhập trực tiếp, không mô phỏng bộ gõ.
 
-## Giai đoạn 4 — Ôn tập và Dashboard — [ ]
+## Giai đoạn 4 — Ôn tập và Dashboard — [x]
 
 - [x] Cập nhật cấp, `due_at`, `last_correct` của từ sau mỗi câu trả lời theo quy tắc Leitner trong `agents.md` (đã triển khai cùng luồng lưu đáp án ở Giai đoạn 3).
-- [ ] Danh sách/đếm từ đến hạn, hiển thị trong Từ điển và Dashboard.
-- [ ] Dashboard: tổng số từ, từ đến hạn, đã nhớ, độ chính xác (toàn thời gian và 7 ngày), ngày học liên tiếp, biểu đồ 30 ngày.
-- [ ] Xử lý trạng thái chưa có dữ liệu.
+- [x] Danh sách/đếm từ đến hạn, hiển thị trong Từ điển và Dashboard.
+- [x] Dashboard: tổng số từ, từ đến hạn, đã nhớ, độ chính xác (toàn thời gian và 7 ngày), ngày học liên tiếp, biểu đồ 30 ngày.
+- [x] Xử lý trạng thái chưa có dữ liệu.
 
 **Hoàn tất khi:** kết quả luyện tập cập nhật Dashboard và danh sách từ cần ôn một cách nhất quán.
 
@@ -123,7 +123,13 @@ Chi tiết quyết định sản phẩm, quy tắc luyện tập, lịch ôn, ch
 - Ngày học liên tiếp: nhiều câu trong một ngày, bỏ một ngày, hôm nay chưa học nhưng hôm qua đã học, ranh giới nửa đêm theo múi giờ.
 - Số liệu và lịch sử tách biệt theo tài khoản; từ xóa mềm không tính vào tổng số/đến hạn nhưng lịch sử vẫn giữ.
 
-**Nhật ký:** _(điền lệnh đã chạy và kết quả)_
+**Nhật ký:**
+- Đạt: `npm.cmd test` (client: 4 test files, 7 tests; server: 7 test files, 35 tests), `npm.cmd run typecheck`, `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run format:check`, `npm.cmd exec prisma -- migrate status` (4 migrations, schema up to date), `git diff --check`.
+- Đạt: smoke test với MySQL thật xác minh tổng từ/đến hạn/đã nhớ, độ chính xác toàn thời gian và 7 ngày, chuỗi ngày học, biểu đồ 30 ngày; từ xóa mềm không tính vào tổng nhưng lịch sử trả lời vẫn được tính.
+- Đạt: smoke test trình duyệt xác minh Dashboard có dữ liệu và trạng thái rỗng, số từ đến hạn trong Từ điển và liên kết từ thẻ Dashboard tới bộ lọc từ đến hạn.
+- Đã xóa tài khoản và dữ liệu tạm dùng cho smoke test.
+- Lưu ý: build thành công nhưng Vite cảnh báo bundle client lớn hơn 500 kB sau minify; đây không phải lỗi build.
+- Hoãn theo yêu cầu: kiểm tra IME thật; sẽ thử trên trình duyệt mục tiêu ở Giai đoạn 5.
 
 ## Giai đoạn 5 — Hoàn thiện và kiểm tra — [ ]
 

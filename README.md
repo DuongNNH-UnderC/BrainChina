@@ -2,6 +2,12 @@
 
 Website học từ vựng tiếng Trung. Giai đoạn đầu chạy local với React, Express và MySQL.
 
+## Chức năng hiện có
+
+- Từ điển hỗ trợ thêm, sửa, xóa mềm, tìm kiếm và lọc từ đến hạn.
+- Luyện tập có trắc nghiệm và tự nhập theo hai chiều Trung–Việt/Việt–Trung; câu trả lời cập nhật lịch ôn Leitner.
+- Dashboard theo dõi số từ, từ đến hạn, từ đã nhớ, độ chính xác, chuỗi ngày học và biểu đồ 30 ngày.
+
 ## Yêu cầu
 
 - Node.js 26 LTS và npm.

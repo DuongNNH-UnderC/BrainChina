@@ -12,6 +12,7 @@ import type {
 } from '../src/practice/types.ts';
 import { suggestTypedMatch } from '../src/practice/logic.ts';
 import type { WordRepository } from '../src/words/types.ts';
+import { dashboardStub } from './dashboardStub.ts';
 
 const sessionSecret = 'test-session-secret-with-more-than-32-characters';
 
@@ -147,7 +148,7 @@ class MemoryPracticeRepository implements PracticeRepository {
 
 const emptyWordRepository: WordRepository = {
   async list() {
-    return { items: [], total: 0 };
+    return { items: [], total: 0, dueTotal: 0 };
   },
   async findActiveById() {
     return null;
@@ -177,7 +178,13 @@ describe('practice API', () => {
   beforeEach(() => {
     const authRepository = new MemoryAuthRepository();
     practiceRepository = new MemoryPracticeRepository();
-    app = createApp(authRepository, sessionSecret, emptyWordRepository, practiceRepository);
+    app = createApp(
+      authRepository,
+      sessionSecret,
+      emptyWordRepository,
+      practiceRepository,
+      dashboardStub,
+    );
     register = async (username) => {
       const response = await request(app)
         .post('/api/auth/register')

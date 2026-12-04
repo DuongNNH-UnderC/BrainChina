@@ -24,6 +24,7 @@ export type WordInput = Pick<
 type WordList = {
   items: Word[];
   total: number;
+  dueTotal: number;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -105,7 +106,16 @@ export async function listWords(search = '', dueOnly = false): Promise<WordList>
   const query = params.size > 0 ? `?${params.toString()}` : '';
   const body = await request(query);
 
-  if (!isRecord(body) || typeof body.total !== 'number' || !Array.isArray(body.items)) {
+  if (
+    !isRecord(body) ||
+    typeof body.total !== 'number' ||
+    !Number.isInteger(body.total) ||
+    body.total < 0 ||
+    typeof body.dueTotal !== 'number' ||
+    !Number.isInteger(body.dueTotal) ||
+    body.dueTotal < 0 ||
+    !Array.isArray(body.items)
+  ) {
     throw new Error('Phản hồi danh sách từ không hợp lệ.');
   }
 
@@ -114,7 +124,11 @@ export async function listWords(search = '', dueOnly = false): Promise<WordList>
     throw new Error('Dữ liệu từ vựng nhận được không hợp lệ.');
   }
 
-  return { items: items.filter((item): item is Word => item !== null), total: body.total };
+  return {
+    items: items.filter((item): item is Word => item !== null),
+    total: body.total,
+    dueTotal: body.dueTotal,
+  };
 }
 
 export async function createWord(input: WordInput): Promise<Word> {

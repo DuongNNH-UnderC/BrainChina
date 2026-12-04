@@ -6,6 +6,7 @@ import type { AuthRepository, AuthSession, StoredUser } from '../src/auth/types.
 import { DuplicateWordError } from '../src/words/types.ts';
 import type { WordInput, WordRecord, WordRepository } from '../src/words/types.ts';
 import { practiceStub } from './practiceStub.ts';
+import { dashboardStub } from './dashboardStub.ts';
 
 const sessionSecret = 'test-session-secret-with-more-than-32-characters';
 
@@ -66,7 +67,11 @@ class MemoryWordRepository implements WordRepository {
       )
       .sort((left, right) => right.createdAt.getTime() - left.createdAt.getTime());
 
-    return { items, total: items.length };
+    const dueTotal = [...this.words.values()].filter(
+      (word) => word.userId === userId && word.deletedAt === null && word.dueAt <= new Date(),
+    ).length;
+
+    return { items, total: items.length, dueTotal };
   }
 
   async findActiveById(userId: string, id: string) {
@@ -166,7 +171,7 @@ const validWord = {
 async function createAuthenticatedApp() {
   const authRepository = new MemoryAuthRepository();
   const wordRepository = new MemoryWordRepository();
-  const app = createApp(authRepository, sessionSecret, wordRepository, practiceStub);
+  const app = createApp(authRepository, sessionSecret, wordRepository, practiceStub, dashboardStub);
 
   async function register(username: string) {
     const response = await request(app)
@@ -295,6 +300,7 @@ describe('word dictionary API', () => {
       .get('/api/words?search=nghi%C3%AAn%20c%E1%BB%A9u')
       .set('Cookie', cookie);
     const dueWords = await request(app).get('/api/words?due=true').set('Cookie', cookie);
+    const noMatches = await request(app).get('/api/words?search=khong-co').set('Cookie', cookie);
     const invalidQuery = await request(app)
       .get(`/api/words?search=${'x'.repeat(101)}`)
       .set('Cookie', cookie);
@@ -304,6 +310,8 @@ describe('word dictionary API', () => {
     expect(byPinyin.body.total).toBe(1);
     expect(byMeaning.body.total).toBe(1);
     expect(dueWords.body.total).toBe(1);
+    expect(byPinyin.body.dueTotal).toBe(1);
+    expect(noMatches.body).toMatchObject({ items: [], total: 0, dueTotal: 1 });
     expect(invalidQuery.status).toBe(400);
     expect(invalidDueFilter.status).toBe(400);
 
@@ -312,7 +320,7 @@ describe('word dictionary API', () => {
     const afterDelete = await request(app).get('/api/words?search=xuéxí').set('Cookie', cookie);
 
     expect(deleted.status).toBe(204);
-    expect(afterDelete.body).toEqual({ items: [], total: 0 });
+    expect(afterDelete.body).toEqual({ items: [], total: 0, dueTotal: 0 });
   });
 
   it('updates words, rejects duplicates, and hides soft-deleted records', async () => {
@@ -361,7 +369,7 @@ describe('word dictionary API', () => {
       .set('Cookie', otherCookie);
     const ownerList = await request(app).get('/api/words').set('Cookie', cookie);
 
-    expect(otherList.body).toEqual({ items: [], total: 0 });
+    expect(otherList.body).toEqual({ items: [], total: 0, dueTotal: 0 });
     expect(otherUpdate.status).toBe(404);
     expect(otherDelete.status).toBe(404);
     expect(ownerList.body.items[0].meaningVi).toBe(validWord.meaningVi);
