@@ -99,8 +99,9 @@ export function createChoiceOptions(
   return shuffle([correctWord, ...distractors], random);
 }
 
-function normalizePinyin(value: string): string {
-  let normalized = '';
+function normalizePinyin(value: string): { sound: string; tones: string } {
+  let sound = '';
+  let tones = '';
   const toneMarks = new Map([
     ['\u0304', '1'],
     ['\u0301', '2'],
@@ -110,21 +111,19 @@ function normalizePinyin(value: string): string {
 
   for (const character of value.toLocaleLowerCase().replace(/\s+/gu, '').normalize('NFD')) {
     if (character === '\u0308') {
-      normalized = normalized.replace(/u$/u, 'ü');
+      sound = sound.replace(/u$/u, 'ü');
     } else if (toneMarks.has(character)) {
-      normalized += toneMarks.get(character);
+      tones += toneMarks.get(character);
     } else if (/\p{M}/u.test(character)) {
       continue;
+    } else if (/[0-5]/u.test(character)) {
+      tones += character;
     } else {
-      normalized += character;
+      sound += character;
     }
   }
 
-  return normalized;
-}
-
-function normalizePinyinWithoutTones(value: string): string {
-  return normalizePinyin(value).replace(/[0-5]/gu, '');
+  return { sound, tones };
 }
 
 function hasExplicitTone(value: string): boolean {
@@ -147,11 +146,14 @@ export function suggestTypedMatch(
 
   const normalizedAnswer = normalizePinyin(answer);
   const normalizedExpected = normalizePinyin(question.pinyin);
-  if (normalizedAnswer === normalizedExpected) {
+  if (
+    normalizedAnswer.sound === normalizedExpected.sound &&
+    normalizedAnswer.tones === normalizedExpected.tones
+  ) {
     return 'pinyin';
   }
 
-  if (normalizePinyinWithoutTones(answer) === normalizePinyinWithoutTones(question.pinyin)) {
+  if (normalizedAnswer.sound === normalizedExpected.sound) {
     return hasExplicitTone(answer) ? 'tone_mismatch' : 'pinyin_tone_unchecked';
   }
 

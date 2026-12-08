@@ -133,21 +133,30 @@ Chi tiết quyết định sản phẩm, quy tắc luyện tập, lịch ôn, ch
 
 ## Giai đoạn 5 — Hoàn thiện và kiểm tra — [ ]
 
-- [ ] Rà các luồng chính, trạng thái rỗng, lỗi lưu dữ liệu, mất kết nối server.
-- [ ] Rà giao diện desktop và theme sáng/tối (độ tương phản, biểu đồ ở cả hai theme).
-- [ ] Sửa lỗi phát hiện được.
-- [ ] Hoàn thiện README: cài đặt, cấu hình `.env`, migrate, seed, chạy, chạy test.
+- [x] Rà các luồng chính, trạng thái rỗng, lỗi lưu dữ liệu, mất kết nối server.
+- [x] Rà giao diện desktop và theme sáng/tối (độ tương phản, biểu đồ ở cả hai theme).
+- [x] Sửa lỗi phát hiện được.
+- [x] Hoàn thiện README: cài đặt, cấu hình `.env`, migrate, seed, chạy, chạy test.
 - [ ] Chạy thử nhập chữ Hán bằng IME trên trình duyệt mục tiêu và sửa lỗi phát hiện nếu có.
 
 **Hoàn tất khi:** các luồng thêm từ, luyện tập, xem kết quả và ôn từ hoạt động ổn định.
 
 **Kiểm thử trước khi hoàn tất:**
-- Chạy toàn bộ test tự động và các bước build/type-check/lint.
-- Hồi quy các luồng: đăng nhập, từ điển, luyện tập, ôn tập, Dashboard (có thể bằng Playwright hoặc danh sách kiểm tra thủ công ghi lại kết quả).
-- Thử cài mới từ đầu theo README trên một thư mục sạch để chắc hướng dẫn đúng.
+- [x] Chạy toàn bộ test tự động và các bước build/type-check/lint.
+- [x] Hồi quy các luồng: đăng nhập, từ điển, luyện tập, ôn tập, Dashboard (có thể bằng Playwright hoặc danh sách kiểm tra thủ công ghi lại kết quả).
+- [ ] Thử cài mới từ đầu theo README trên một thư mục sạch để chắc hướng dẫn đúng.
 - Không đánh dấu hoàn tất nếu còn lỗi chặn luồng chính.
 
-**Nhật ký:** _(điền lệnh đã chạy, kết quả, phần chưa kiểm thử)_
+**Nhật ký:**
+- Đạt: `npm.cmd test` (client: 4 test files, 7 tests; server: 7 test files, 35 tests), `npm.cmd run typecheck`, `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run format:check`, `npm.cmd exec prisma -- migrate status` (4 migrations, schema up to date), `git diff --check`.
+- Đạt: smoke test trình duyệt desktop trên tài khoản tạm: đăng ký; trạng thái rỗng Dashboard/Từ điển/Luyện tập; thêm/sửa/tìm/xóa mềm từ Unicode; hoàn thành lượt trắc nghiệm và tự nhập; dữ liệu luyện cập nhật Dashboard; logout làm phiên bị từ chối khi truy cập lại.
+- Đạt: thử mất kết nối API khi lưu từ; form giữ dữ liệu và hiển thị lỗi tiếng Việt, sau khi khởi động lại API có thể lưu thành công.
+- Đạt: kiểm tra theme sáng/tối, biểu đồ ở cả hai theme và lựa chọn theme vẫn giữ sau khi tải lại trang.
+- Đạt: sửa lỗi gợi ý pinyin có nguyên âm đôi (ví dụ `xuéxiào` và `xue2xiao4`); đã thêm kiểm thử hồi quy.
+- Đạt: rà README với scripts và bổ sung ví dụ lệnh seed dùng placeholder PowerShell có thể thay thế an toàn.
+- Đã xóa tài khoản tạm và dữ liệu liên quan sau smoke test (5 từ, 2 lượt luyện, 10 câu trả lời).
+- Chưa thử cài mới trong thư mục sạch; dependency manifests không đổi nên không chạy lệnh cài/khôi phục dependencies. Đã đối chiếu các lệnh README với npm scripts; database hiện up to date.
+- Theo yêu cầu người dùng, hoãn kiểm tra IME thật trên bộ gõ/trình duyệt mục tiêu. Nhập Unicode tự động đã được thử nhưng không mô phỏng IME.
 
 ## Để sau MVP
 

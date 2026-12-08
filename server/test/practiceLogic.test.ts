@@ -105,11 +105,14 @@ describe('practice selection and answer suggestions', () => {
 
   it('suggests exact Hanzi, numbered or marked tones, and toneless pinyin distinctly', () => {
     const question = { hanzi: '学习', pinyin: 'xuéxí' };
+    const diphthongQuestion = { hanzi: '学校', pinyin: 'xuéxiào' };
 
     expect(suggestTypedMatch(' 学习 ', question, 'vi_zh')).toBe('hanzi');
     expect(suggestTypedMatch('XUE2 XI2', question, 'vi_zh')).toBe('pinyin');
     expect(suggestTypedMatch('xuexi', question, 'vi_zh')).toBe('pinyin_tone_unchecked');
     expect(suggestTypedMatch('xue4xi2', question, 'vi_zh')).toBe('tone_mismatch');
+    expect(suggestTypedMatch('xue2xiao4', diphthongQuestion, 'vi_zh')).toBe('pinyin');
+    expect(suggestTypedMatch('xue3xiao4', diphthongQuestion, 'vi_zh')).toBe('tone_mismatch');
     expect(suggestTypedMatch('học tập', question, 'zh_vi')).toBe('not_checked');
   });
 

@@ -63,10 +63,10 @@ Website học từ vựng tiếng Trung. Giai đoạn đầu chạy local với 
 
 ## Dữ liệu mẫu (tùy chọn)
 
-Sau khi đã đăng ký tài khoản, có thể yêu cầu thêm 20 từ mẫu vào tài khoản đó bằng lệnh:
+Sau khi đã đăng ký tài khoản, có thể yêu cầu thêm 20 từ mẫu vào tài khoản đó bằng lệnh (thay `your_username` bằng tên đăng nhập đã đăng ký):
 
 ```powershell
-npm run db:seed --workspace server -- <username>
+npm run db:seed --workspace server -- your_username
 ```
 
 Lệnh chỉ thêm các cặp chữ Hán và pinyin chưa có; từ hiện có không bị sửa hoặc xóa. Seed không tự chạy khi khởi động ứng dụng.
